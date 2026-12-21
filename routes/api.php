@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\TelegramContactBotController;
 use App\Http\Controllers\SubscriberController;
 use App\Http\Controllers\TelegramDavomatController;
+use App\Http\Controllers\TelegramHujjatPdfController;
 use App\Http\Controllers\TelegramEmployeeController;
 use App\Http\Controllers\MaterialRequestController;
 use App\Http\Controllers\RequestBotContoller;
@@ -35,6 +36,7 @@ Route::post('/telegram/express-webhook', [TelegramExpressBotController::class, '
 Route::post('/telegram/webhook', [TelegramContactBotController::class, 'webhook']);
 Route::post('/telegram-webhook', [SubscriberController::class, 'webhook']);
 Route::post('/telegram/davomat-webhook', [TelegramDavomatController::class, 'webhook']);
+Route::post('/telegram/hujjat-pdf-webhook', [TelegramHujjatPdfController::class, 'webhook']);
 // egs_davomat_bot <-> CRM: CRM o'zi chaqiradi (attendance-bot:sync) — Bearer DAVOMAT_CRM_API_KEY
 Route::prefix('/davomat')->middleware(\App\Http\Middleware\VerifyDavomatCrmKey::class)->group(function () {
     Route::put('/employees', [DavomatCrmSyncController::class, 'employees']);

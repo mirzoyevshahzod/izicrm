@@ -59,6 +59,14 @@ return [
         'express_bot_token' => env('TELEGRAM_EXPRESS_BOT_TOKEN'),
         'izicrm_monitor_bot_token' => env('TELEGRAM_IZICRM_MONITOR_BOT_TOKEN'),
         'monitor_chat_ids' => array_filter(explode(',', env('TELEGRAM_MONITOR_CHAT_IDS', ''))),
+        // Hujjat → PDF bot (passport, litsenziya, texpasport → PDF)
+        'hujjat_pdf_bot_token' => env('TELEGRAM_HUJJAT_PDF_BOT_TOKEN'),
+        'hujjat_pdf_bot_secret' => env('TELEGRAM_HUJJAT_PDF_BOT_SECRET'),
+    ],
+
+    // Hujjat → PDF bot uchun OCR: serverda `apt install tesseract-ocr poppler-utils`
+    'tesseract' => [
+        'path' => env('TESSERACT_PATH', 'tesseract'),
     ],
 
 ];

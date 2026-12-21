@@ -65,6 +65,12 @@ return [
             'secret' => env('TELEGRAM_HH_BOT_SECRET'),
             'allowed_updates' => ['message', 'callback_query', 'my_chat_member'],
         ],
+        'hujjat_pdf_bot' => [
+            'token' => env('TELEGRAM_HUJJAT_PDF_BOT_TOKEN'),
+            'url'   => 'https://webhook.izicrm.uz/api/telegram/hujjat-pdf-webhook',
+            'secret' => env('TELEGRAM_HUJJAT_PDF_BOT_SECRET'),
+            'allowed_updates' => ['message'],
+        ],
     ],
 
 ];
