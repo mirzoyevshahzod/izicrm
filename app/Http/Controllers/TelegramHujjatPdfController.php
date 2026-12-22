@@ -27,7 +27,7 @@ class TelegramHujjatPdfController extends Controller
             // Telegram xato javobda bir xil update ni qayta-qayta yuboradi — 200 qaytaramiz.
             Log::error('Hujjat PDF bot update failed', [
                 'update_id' => $request->input('update_id'),
-                'error' => $exception->getMessage(),
+                'error' => HujjatPdfBot::redact($exception->getMessage()),
             ]);
         }
 

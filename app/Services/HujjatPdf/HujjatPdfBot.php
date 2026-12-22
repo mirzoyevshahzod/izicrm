@@ -3,6 +3,7 @@
 namespace App\Services\HujjatPdf;
 
 use App\Jobs\BuildHujjatPdf;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -251,7 +252,7 @@ class HujjatPdfBot
         }
 
         $path = Ocr::tempFile('bin');
-        Http::timeout(60)
+        $this->http()
             ->sink($path)
             ->get('https://api.telegram.org/file/bot'.$this->token().'/'.$filePath)
             ->throw();
@@ -333,13 +334,33 @@ class HujjatPdfBot
                 'reply_markup' => $replyMarkup,
             ], static fn (mixed $value): bool => $value !== null))->throw();
         } catch (Throwable $e) {
-            Log::warning('Hujjat PDF bot sendMessage failed', ['chat_id' => $chatId, 'error' => $e->getMessage()]);
+            Log::warning('Hujjat PDF bot sendMessage failed', ['chat_id' => $chatId, 'error' => self::redact($e->getMessage())]);
         }
     }
 
     private function api(): PendingRequest
     {
-        return Http::timeout(60)->baseUrl('https://api.telegram.org/bot'.$this->token().'/');
+        return $this->http()->baseUrl('https://api.telegram.org/bot'.$this->token().'/');
+    }
+
+    /**
+     * Serverdan api.telegram.org ga ulanish vaqti-vaqti bilan "Connection timed out" bo'ladi —
+     * ulanish xatosida bir necha marta qayta urinamiz (IPv6 yo'q, shuning uchun faqat IPv4).
+     */
+    private function http(): PendingRequest
+    {
+        return Http::timeout(60)
+            ->connectTimeout(15)
+            ->withOptions(['force_ip_resolve' => 'v4'])
+            ->retry(4, fn (int $attempt) => $attempt * 2000, fn (Throwable $e) => $e instanceof ConnectionException);
+    }
+
+    /**
+     * Xato matnidagi bot tokenini yashiradi (loglarga tushmasin).
+     */
+    public static function redact(string $text): string
+    {
+        return preg_replace('/bot\d+:[\w-]+/', 'bot***', $text);
     }
 
     private function token(): string

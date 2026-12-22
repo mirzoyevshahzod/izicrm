@@ -34,8 +34,8 @@ class BuildHujjatPdf
         } catch (Throwable $e) {
             Log::error('Hujjat PDF bot processing failed', [
                 'chat_id' => $this->chatId,
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString(),
+                'error' => HujjatPdfBot::redact($e->getMessage()),
+                'trace' => HujjatPdfBot::redact($e->getTraceAsString()),
             ]);
             $bot->sendError($this->chatId);
         } finally {
